@@ -12,3 +12,6 @@ lean_lib IMath where
 
 lean_lib G1 where
   srcDir := "Core"
+
+lean_lib Audit8x5 where
+  srcDir := "audit"
