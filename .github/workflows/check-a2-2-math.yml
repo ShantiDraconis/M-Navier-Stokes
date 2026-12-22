@@ -2,7 +2,7 @@ name: check-a2-2-math
 
 on:
   push:
-    branches: [next/a2-2-math, next/a2-2-budget]
+    branches: [next/a2-2-math, next/a2-2-budget, next/a2-2-signed-cz]
     paths: ['A2/**','Core/**','audit/**','scripts/**','.github/workflows/check-a2-2-math.yml','lakefile.lean','lean-toolchain']
   workflow_dispatch:
 
@@ -21,6 +21,8 @@ jobs:
           lake exe cache get
       - name: Build G1
         run: lake build G1
+      - name: Compile K4 scaling audit
+        run: lake env lean Core/G1/K4ScalingAudit.lean
       - name: Regression A2.1
         run: lake env lean A2/TestA2-1.lean
       - name: Compile A2.2 historical barrier successor
@@ -29,34 +31,48 @@ jobs:
         run: |
           grep -q 'def signedFarFieldIntegral' Core/G1/SignedFarField.lean
           grep -q '∫ y, farRegionIntegrand' Core/G1/SignedFarField.lean
-          if grep -R -n 'signedFarField ' Core A2 --include='*.lean'; then
-            echo 'Legacy pointwise signedFarField remains in active chain.'
-            exit 1
-          fi
-          if grep -n -E '^[[:space:]]*Jr[[:space:]]*:' A2/TestA2-2.lean; then
-            echo 'Detached scalar Jr remains in A2.2.'
-            exit 1
-          fi
+          if grep -R -n 'signedFarField ' Core A2 --include='*.lean'; then exit 1; fi
+          if grep -n -E '^[[:space:]]*Jr[[:space:]]*:' A2/TestA2-2.lean; then exit 1; fi
           grep -q 'profile.J scaling.r' A2/TestA2-2.lean
       - name: Historical barrier specification firewall
         run: |
           grep -q 'def BarrierPreservation' Core/G1/DynamicCampanato.lean
           grep -q '2 \* gamma \* C + 2 \* A ≤ C' Core/G1/DynamicCampanato.lean
-          if grep -R -n 'def SubcriticalBudget' Core A2 --include='*.lean'; then
-            echo 'Obsolete provisional SubcriticalBudget remains active.'
-            exit 1
-          fi
+          if grep -R -n 'def SubcriticalBudget' Core A2 --include='*.lean'; then exit 1; fi
           RAW="$(sed -n '/structure CampanatoFromWeightedInputs where/,/def CampanatoOneStep/p' A2/TestA2-2.lean)"
-          if printf '%s\n' "$RAW" | grep -E 'BarrierPreservation|gamma_lt_half|2[[:space:]]*\*[[:space:]]*.*gamma.*C'; then
-            echo 'Barrier/contraction target laundered into raw A2.2 input.'
-            exit 1
+          if printf '%s\n' "$RAW" | grep -E 'BarrierPreservation|gamma_lt_half|2[[:space:]]*\*[[:space:]]*.*gamma.*C'; then exit 1; fi
+      - name: K4 two-fingerprint firewall
+        run: |
+          grep -q 'def K4ScalingDegrees.requiredRhoExponent' Core/G1/K4ScalingAudit.lean
+          grep -q '2 \* q.sK + 2 \* q.sD - 3' Core/G1/K4ScalingAudit.lean
+          grep -q 'theorem master_scaling_determinant' Core/G1/K4ScalingAudit.lean
+          grep -q 'theorem p3_forces_directional_degree_zero' Core/G1/K4ScalingAudit.lean
+          grep -q 'structure DirectionScalingWitness' Core/G1/K4ScalingAudit.lean
+          grep -q 'theorem contract_degree_zero_of_direction_invariant' Core/G1/K4ScalingAudit.lean
+          grep -q 'D.contract (xi x) (xi y)' Core/G1/SignedFarField.lean
+          grep -q 'theorem signedFarIntegrand_magnitude_degree_one' Core/G1/SignedFarField.lean
+          grep -q 'homogeneous_degree_three' Core/G1/SignedFarField.lean
+          grep -q 'grad_is_derivative' Core/G1/SignedFarField.lean
+          grep -q 'annular_mean_zero' Core/G1/SignedFarField.lean
+          grep -q 'ballVolume r center' Core/G1/SignedFarField.lean
+          grep -q 'def directionalOscillation' Core/G1/SignedFarField.lean
+          grep -q 'structure DyadicFarEstimate (shellContribution' Core/G1/SignedFarField.lean
+          if grep -q 'D.contract (xi x) (omega y)' Core/G1/SignedFarField.lean; then exit 1; fi
+          if grep -E -q '^[[:space:]]*(def|structure|class|abbrev)[[:space:]]+(angularKernel|PositiveBallVolume)([[:space:]:({]|$)' Core/G1/SignedFarField.lean; then
+            echo 'Detached K4 analytic declaration detected.'; exit 1
+          fi
+          if grep -E -q '^[[:space:]]*(oscillation[[:space:]]*:[[:space:]]*Point3|shellBound[[:space:]]*:)' Core/G1/SignedFarField.lean; then
+            echo 'Detached K4 analytic field detected.'; exit 1
+          fi
+          if grep -E -q '^[[:space:]]*(q\.)?sK[[:space:]]*\+[[:space:]]*2[[:space:]]*\*[[:space:]]*(q\.)?sD[[:space:]]*-[[:space:]]*3[[:space:]]*$' Core/G1/K4ScalingAudit.lean; then
+            echo 'Obsolete one-kernel-factor exponent expression detected.'; exit 1
+          fi
+          if grep -q 'D.contract xi (lambda • omega)' Core/G1/K4ScalingAudit.lean; then
+            echo 'Stale raw-vorticity scaling contract detected.'; exit 1
           fi
       - name: No proof-gap constructs
         run: |
-          if grep -R -n -E '\bsorry\b|\badmit\b|^[[:space:]]*axiom[[:space:]]' Core A2 --include='*.lean'; then
-            echo 'Forbidden proof-gap construct.'
-            exit 1
-          fi
+          if grep -R -n -E '\bsorry\b|\badmit\b|^[[:space:]]*axiom[[:space:]]' Core A2 --include='*.lean'; then exit 1; fi
       - name: Static laundering tripwire
         run: python3 scripts/check_assumption_laundering.py
       - name: Scientific boundary check
@@ -69,6 +85,9 @@ jobs:
           echo "CERT_SHA=$GITHUB_SHA"
           echo 'MECHANICAL_STATUS=TESTING'
           echo 'SCIENTIFIC_STATUS=OPEN_BRIDGE'
-          echo 'NODE_CAMPANATO_ONE_STEP=OPEN_BRIDGE'
-          echo 'NODE_BARRIER_PRESERVATION=OPEN_BRIDGE'
+          echo 'FP_K4_A=TYPED_OPEN_BRIDGE'
+          echo 'FP_K4_B=TYPED_OPEN_BRIDGE'
+          echo 'NODE_K4_SCALING=PROVED_LEAN_CANDIDATE'
+          echo 'NODE_K4_SIGNED_CANCELLATION=OPEN_BRIDGE'
+          echo 'NODE_K4_LINEAR_GAIN=OPEN_BRIDGE'
           echo 'NODE_DYADIC_BARRIER_ALGEBRA=PROVED_LEAN_CANDIDATE'
