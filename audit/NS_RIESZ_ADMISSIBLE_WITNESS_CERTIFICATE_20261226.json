@@ -1,0 +1,33 @@
+{
+  "row": 2553,
+  "original_commit": "49ed2ca1b52e7e99805ade73ab79538e338552f9",
+  "original_source_blob": "a1acb568a5c447f14d62c067a8393e7b03d8cb34",
+  "source_pin": "630bd23aabbda43cba00c9892462eff4342ea097",
+  "historical_riesz_blob": "a969dd16f8890caa37fbfbbd09da1435297da889",
+  "producer": "G1Audit.actual_admissible_angular_witness",
+  "consumer": "G1Audit.admissible_angular_blind_witness_refutes_single_oscillation_domination",
+  "consumer_filled": "G1Audit.strong_domination_refuted",
+  "kernel": "Lean 4.35.0 / Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "witness": {
+    "K": "<e0,z>/||z||^4",
+    "Csize": 1,
+    "Cgrad": 5,
+    "D": "constant -1",
+    "rho": 1,
+    "r": 1,
+    "center": "0",
+    "v": "e0 (unit)",
+    "mag": "constant 1",
+    "phi": "indicator ball(4 e0,1)"
+  },
+  "lower": "FarFieldSqAvg ≥ (volume(ball(4 e0,1)).toReal /648)^2 >0",
+  "scope": "Original four analytic contracts CZKernelSpec, KernelCancellationSpec, FarFieldTailControl, SignedCancellationWitness supplied; exact original consumer composed. Not a proof of physical NS counterexample or refutation of SignedCZLinearGainTarget. D is allowed arbitrary contraction in modeled contract. Kernel replay exact original mathematical definitions, reduced imports and documented Lean migration fixes; full original upstream WeakDerivBridge not replayed.",
+  "kernel_exit": 0,
+  "archive": "libfile_11dd7494c58c8191a9542cf19a370d73",
+  "sha256": "e643fd0c2382b1dea12df0b6874199348395e3ec110d6d71aac106d9f5af7b54"
+}
