@@ -1,0 +1,44 @@
+{
+  "row": 2658,
+  "scope": "Actual historical weak AngularBlindCounterexampleWitness proposition and original consumer; SignedFarField definitions preserved in full, narrowed imports; two abbreviations marked noncomputable for Lean4.35; ballVolume/Vec3 exact source slice; NOT admissible CZ witness or actual NS refutation",
+  "source_commit": "f09a7166c740ad0cd51b2dc12ea6a2cf7bc1f361",
+  "source_blobs": [
+    {
+      "path": "K4SignedCZRefutation.lean",
+      "sha": "358285e4f9b37226cac9f6b9661e191986d64d4a"
+    },
+    {
+      "path": "SignedFarField.lean",
+      "sha": "64ad1a76d532eda854b8cbe5b6e66ea329b0f885"
+    },
+    {
+      "path": "XiEpsLocalizedRealization.lean",
+      "sha": "f420478de849a64b76636d7e5704ce245457b376"
+    },
+    {
+      "path": "K4SignedCZDefs.lean",
+      "sha": "261587dd8a0e7685768fe00d8d4d2b8bb93ee25a"
+    }
+  ],
+  "producer": "G1Audit.AngularWitnessExact.actual_angular_witness",
+  "consumer": "G1Audit.angular_blind_witness_refutes_single_oscillation_domination",
+  "composed": "G1Audit.AngularWitnessExact.weak_domination_refuted",
+  "lean": "4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "kernel_exit": 0,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "parameters": {
+    "rho": 1,
+    "r": 1,
+    "center": "0",
+    "v": "0",
+    "Kdata": "const 1",
+    "D": "const 1",
+    "mag": "indicator(ball (EuclideanSpace.single 0 4) 1) 1",
+    "phi": "const 1"
+  }
+}

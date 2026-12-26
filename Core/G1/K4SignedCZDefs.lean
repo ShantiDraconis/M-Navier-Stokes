@@ -5,16 +5,14 @@ already used by the K4 target at predecessor b99786a701fd08dd247d1ef3d7f6e63796b
 -/
 import G1.SignedFarField
 
-noncomputable section
-
 namespace G1Audit
 
 /-- The current K4 directional observable is physical-space local oscillation.
 It is not, by definition, a Littlewood--Paley square function. -/
-abbrev K4DirectionalOscillation := directionalOscillation
+noncomputable abbrev K4DirectionalOscillation := directionalOscillation
 
 /-- The exact normalized K4 far-field quantity. -/
-abbrev K4FarFieldSqAvg := FarFieldSqAvg
+noncomputable abbrev K4FarFieldSqAvg := FarFieldSqAvg
 
 /-- Exact scale domain: 0 < r ≤ rho and 0 < rho. -/
 abbrev K4SubcutoffScale := SubcutoffScale
@@ -36,4 +34,3 @@ structure K4XiSemanticInput where
 
 end G1Audit
 
-end
